@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+THESIS: An operating lab connects conversation to evidence, approval and a visible result, not a landing page.
+OWN-WORLD: Ink-plum navigation, pale lavender workspace, white work surfaces, restrained violet controls, system typography.
+STORY: Explore two fictional business cases; compare scripted response formats; watch agents prepare, never silently execute.
+FIRST VIEWPORT: Compact rail, case switcher, conversation workbench and an always-visible business evidence panel.
+FORM: Familiar enterprise workspace matching the requested product-demo references; the process ribbon connects every view.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#29243e">
+  <meta name="description" content="Órbita: laboratorio interactivo de chat, agentes y automatización con aprobación humana. Datos ficticios y arquitectura de referencia con Microsoft Foundry.">
+  <title>Órbita · Laboratorio de agentes</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Saltar al espacio de trabajo</a>
+  <aside class="rail" aria-label="Navegación principal">
+    <a class="brand" href="./" aria-label="Órbita, inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5"/><ellipse cx="16" cy="16" rx="14" ry="8" transform="rotate(-40 16 16)" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="26" cy="8" r="3"/></svg><span>órbita<small>Laboratorio de agentes</small></span></a>
+    <nav id="navigation" aria-label="Experiencias">
+      <button data-view="chat" aria-current="page"><span aria-hidden="true">▤</span> Chat y modelos</button>
+      <button data-view="agents"><span aria-hidden="true">◇</span> Equipo de agentes</button>
+      <button data-view="automation"><span aria-hidden="true">↗</span> Automatización</button>
+      <button data-view="architecture"><span aria-hidden="true">▦</span> Arquitectura</button>
+    </nav>
+    <div class="rail-bottom"><p>De una pregunta<br>a una acción controlada.</p><a href="../">← Volver al catálogo</a><span>Demo en español · LATAM</span></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><span class="workspace-label">Horizonte <span>/</span> Espacio de demostración</span><button id="guide-toggle" class="quiet" aria-expanded="false" aria-controls="guide">Guion para presentar</button></header>
+    <div class="simulation"><span class="sim-dot" aria-hidden="true"></span><strong>Simulación interactiva</strong><span>Datos ficticios · Sin conexión a modelos, Foundry ni sistemas reales. No ingreses información sensible.</span></div>
+    <section id="guide" class="guide" hidden aria-label="Guion para presentar">
+      <div><h2>Un recorrido de 4 minutos</h2><p>No hace falta explicar primero la tecnología. Mostrá el problema, la evidencia y la decisión.</p></div>
+      <ol><li><strong>Conversar.</strong> Hacé una consulta y cambiá el formato de modelo.</li><li><strong>Delegar.</strong> Ejecutá el análisis y abrí las herramientas de cada agente.</li><li><strong>Decidir.</strong> Aprobá o rechazá; ejecutá la acción y mirá el resultado.</li><li><strong>Conectar.</strong> Mostrá dónde entran Foundry, los datos y los controles.</li></ol>
+      <p>La comparación de modelos es un guion ilustrativo, no una evaluación de calidad, costo o latencia. Podés repetir el recorrido con el segundo caso.</p>
+    </section>
+    <main id="workspace" tabindex="-1">
+      <div class="page-heading"><div><h1 id="page-title">Chat y modelos</h1><p id="page-subtitle">Conversá con el caso. Entendé la diferencia entre responder y actuar.</p></div><button id="reset" class="quiet">Reiniciar caso</button></div>
+      <section class="casebar" aria-label="Caso de negocio">
+        <label for="case-select">Caso ficticio<select id="case-select"><option value="pedido">Pedido demorado · PED-1042</option><option value="solicitud">Solicitud interna · SOL-208</option></select></label>
+        <p id="case-objective"></p>
+        <span id="case-status" class="status"></span>
+      </section>
+      <div class="journey" aria-label="Etapas del recorrido"><span data-stage="chat">Conversar</span><b aria-hidden="true">→</b><span data-stage="agents">Investigar con agentes</span><b aria-hidden="true">→</b><span data-stage="automation">Aprobar y actuar</span><b aria-hidden="true">→</b><span data-stage="architecture">Ver arquitectura</span></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div id="view"></div>
+    </main>
+    <footer><span>Todo ocurre en esta pestaña. Recargar reinicia ambos casos.</span><span>Arquitectura de referencia, no infraestructura desplegada.</span></footer>
+  </div>
+  <noscript><p class="no-script">Esta simulación necesita JavaScript. No se conecta a servicios reales.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

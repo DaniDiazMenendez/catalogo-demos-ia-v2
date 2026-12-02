@@ -6,10 +6,10 @@ const output = 'dist';
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 
-async function writeVersioned(name, content) {
+async function writeVersioned(name, content, directory = output) {
   const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
   const filename = name.replace(/(\.[^.]+)$/, `.${hash}$1`);
-  await writeFile(join(output, filename), content);
+  await writeFile(join(directory, filename), content);
   return filename;
 }
 
@@ -25,3 +25,15 @@ const html = (await readFile('index.html', 'utf8'))
   .replace('href="style.css"', `href="${styleName}"`);
 await writeFile(join(output, 'index.html'), html);
 await cp('previews', join(output, 'previews'), { recursive: true });
+
+const demoDirectory = join(output, 'orbita');
+await mkdir(demoDirectory, { recursive: true });
+const modelName = await writeVersioned('model.js', await readFile('orbita/model.js', 'utf8'), demoDirectory);
+const demoApp = (await readFile('orbita/app.js', 'utf8')).replace("'./model.js'", `'./${modelName}'`);
+const demoAppName = await writeVersioned('app.js', demoApp, demoDirectory);
+const demoStyleName = await writeVersioned('style.css', await readFile('orbita/style.css', 'utf8'), demoDirectory);
+const demoHtml = (await readFile('orbita/index.html', 'utf8'))
+  .replace('src="app.js"', `src="${demoAppName}"`)
+  .replace('href="style.css"', `href="${demoStyleName}"`);
+await writeFile(join(demoDirectory, 'index.html'), demoHtml);
+await cp('orbita/icon.svg', join(demoDirectory, 'icon.svg'));

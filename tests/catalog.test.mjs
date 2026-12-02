@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { demos, filterDemos } from '../data.js';
 
-test('el catálogo enlaza las seis aplicaciones independientes', () => {
+test('el catálogo enlaza las siete aplicaciones independientes', () => {
   assert.deepEqual(demos.map(demo => demo.url), [
+    'https://danidiazmenendez.github.io/catalogo-demos-ia-v2/orbita/',
     'https://danidiazmenendez.github.io/fabrica-en-marcha-demo/',
     'https://danidiazmenendez.github.io/operador5-arquitectura-perfiles/',
     'https://danidiazmenendez.github.io/atlas-studio-demo/',
@@ -23,6 +24,8 @@ test('la búsqueda encuentra nombres y temas, sin distinguir tildes o mayúscula
   assert.deepEqual(filterDemos('OPERADOR perfiles').map(demo => demo.id), ['operador']);
   assert.deepEqual(filterDemos('PLANTA CONECTADA').map(demo => demo.id), ['operador']);
   assert.deepEqual(filterDemos('Nexo tareas').map(demo => demo.id), ['operador']);
+  assert.deepEqual(filterDemos('ORBITA Foundry').map(demo => demo.id), ['orbita']);
+  assert.deepEqual(filterDemos('modelos automatizacion').map(demo => demo.id), ['orbita']);
   assert.equal(filterDemos('sin resultados').length, 0);
   assert.equal(filterDemos('  ').length, demos.length);
 });

@@ -28,4 +28,15 @@ test('la publicación cambia las URLs de los módulos según su contenido, inclu
   const files = await readdir('dist');
   assert.equal(files.includes('assets'), false);
   assert.equal(files.some(file => file.startsWith('avatar.')), false);
+  const demo = await readFile('dist/orbita/index.html', 'utf8');
+  const demoScript = demo.match(/src="(app\.[a-f0-9]{12}\.js)"/)?.[1];
+  const demoStyle = demo.match(/href="(style\.[a-f0-9]{12}\.css)"/)?.[1];
+  assert.ok(demoScript);
+  assert.ok(demoStyle);
+  const script = await readFile(`dist/orbita/${demoScript}`, 'utf8');
+  const model = script.match(/from '\.\/(model\.[a-f0-9]{12}\.js)'/)?.[1];
+  assert.ok(model);
+  assert.equal(await readFile(`dist/orbita/${model}`, 'utf8'), await readFile('orbita/model.js', 'utf8'));
+  assert.equal(await readFile(`dist/orbita/${demoStyle}`, 'utf8'), await readFile('orbita/style.css', 'utf8'));
+  assert.match(demo, /Sin conexión a modelos/);
 });

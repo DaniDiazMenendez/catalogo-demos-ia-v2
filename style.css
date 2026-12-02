@@ -33,6 +33,7 @@ main { max-width: 1480px; margin: auto; padding: 64px 60px 48px; }
 .catalog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .demo-card { background: #fff; border: 1px solid #d9e1eb; border-radius: 10px; overflow: hidden; min-width: 0; --accent: #0f6cbd; }
 .pharma { --accent: #6c4ac9; }
+.orbita { --accent: #6542a6; }
 .documental { --accent: #037c84; }
 .fabrica { --accent: #067565; }
 .operador { --accent: #9b410d; }

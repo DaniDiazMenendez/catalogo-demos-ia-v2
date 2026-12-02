@@ -1,5 +1,16 @@
 export const demos = [
   {
+    id: 'orbita',
+    name: 'Órbita · Laboratorio de agentes',
+    category: 'IA agéntica · Transversal',
+    description: 'Del chat a una acción aprobada: explorá modelos simulados, un equipo de agentes y automatizaciones en dos casos ficticios. Incluye trazabilidad, guion para presentar y arquitectura con Microsoft Foundry.',
+    tags: ['Chat', 'Modelos', 'Agentes', 'Automatización', 'Foundry', 'Arquitectura'],
+    url: 'https://danidiazmenendez.github.io/catalogo-demos-ia-v2/orbita/',
+    preview: 'previews/orbita.jpg',
+    previewAlt: 'Órbita: chat del pedido PED-1042, selector de modelos simulados, fuentes del negocio y navegación a agentes, automatización y arquitectura.',
+    accent: 'orbita'
+  },
+  {
     id: 'fabrica',
     name: 'Fábrica en marcha',
     category: 'Manufactura · Continuidad operativa',
