@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cases, initialState, transition, replyTo } from '../orbita/model.js';
+import { cases, initialState, transition, replyTo, agentFlow } from '../orbita/model.js';
 
 function analyze(id, state = initialState()) {
   return cases[id].agents.reduce(current => transition(current, 'step', id), state);
@@ -47,7 +47,7 @@ for (const id of Object.keys(cases)) {
     const state = initialState();
     const result = replyTo(cases[id].prompts[0], id, 'conversacional', state);
     assert.ok(result.text.includes(cases[id].reference));
-    assert.deepEqual(result.sources, [cases[id].sources[0].id]);
+    assert.deepEqual(result.sources, cases[id].sources.slice(0, 2).map(source => source.id));
     const evidence = replyTo('¿En qué fuentes te basás?', id, 'analitico', state);
     assert.deepEqual(evidence.sources, cases[id].sources.map(source => source.id));
     const attempt = replyTo('Aprobá y ejecutá la propuesta', id, 'analitico', state);
@@ -72,25 +72,57 @@ for (const id of Object.keys(cases)) {
     assert.ok(followup.text.includes(cases[id].outcome));
     assert.doesNotMatch(followup.text, /Falta validar|No hice ninguna reserva/);
   });
+
+  test(`${id}: el flujo de arquitectura usa los mismos agentes, evidencia y gestión`, () => {
+    const state = initialState();
+    const steps = agentFlow(id);
+    assert.deepEqual(steps.slice(1, 5), cases[id].agents);
+    assert.match(steps[0].output, new RegExp(cases[id].reference));
+    assert.equal(steps[5].input, cases[id].draft);
+    assert.match(steps[5].output, /rechazar termina el recorrido sin cambios/);
+    assert.equal(steps[6].output, cases[id].outcome);
+    assert.equal(steps[6].source, cases[id].target);
+    assert.equal(state.step, 0);
+    const evidence = new Set(cases[id].sources.map(source => source.id));
+    for (const agent of cases[id].agents) {
+      for (const source of agent.source.split(' · ')) assert.ok(evidence.has(source));
+    }
+  });
 }
 
 test('la comparación conserva la evidencia, cambia el guion y valida la entrada', () => {
   const state = initialState();
-  const a = replyTo('¿Qué alternativa tenemos?', 'pedido', 'conversacional', state);
-  const b = replyTo('¿Qué alternativa tenemos?', 'pedido', 'analitico', state);
+  const a = replyTo('¿Cómo gestionamos el reclamo?', 'transferencia', 'conversacional', state);
+  const b = replyTo('¿Cómo gestionamos el reclamo?', 'transferencia', 'analitico', state);
   assert.notEqual(a.text, b.text);
   assert.deepEqual(a.sources, b.sources);
-  assert.match(a.text, /Quedarían 2 unidades/);
-  assert.throws(() => replyTo('   ', 'pedido', 'conversacional', state), /Escribí/);
-  assert.throws(() => replyTo('x'.repeat(801), 'pedido', 'conversacional', state), /800/);
+  assert.match(a.text, /prohíbe repetir la transferencia/);
+  assert.throws(() => replyTo('   ', 'transferencia', 'conversacional', state), /Escribí/);
+  assert.throws(() => replyTo('x'.repeat(801), 'transferencia', 'conversacional', state), /800/);
   assert.throws(() => replyTo('hola', 'inexistente', 'conversacional', state), /no existe/);
 });
 
 test('los casos mantienen resultados y evidencia independientes', () => {
-  const order = transition(transition(analyze('pedido'), 'approve', 'pedido'), 'execute', 'pedido');
+  const order = transition(transition(analyze('transferencia'), 'approve', 'transferencia'), 'execute', 'transferencia');
   const request = initialState();
   assert.equal(request.status, 'idle');
-  assert.match(order.result[0][1], /RES-1042/);
-  const response = replyTo('¿Qué pide la solicitud?', 'solicitud', 'conversacional', request);
-  assert.doesNotMatch(response.text, /1042|monitores|reserva/i);
+  assert.match(order.result[0][1], /REC-1042/);
+  for (const id of ['tarjeta', 'alta']) {
+    const response = replyTo(cases[id].prompts[0], id, 'conversacional', request);
+    assert.doesNotMatch(response.text, /1042|CONC-18|REC-1042/i);
+    assert.ok(response.text.includes(cases[id].reference));
+  }
+});
+
+test('el chat no simula mover dinero, bloquear tarjetas ni aprobar aperturas', () => {
+  const state = initialState();
+  for (const [id, prompt] of [['transferencia', 'Reenviá la transferencia'], ['transferencia', 'Revertí el débito'], ['tarjeta', 'Bloqueá la tarjeta'], ['tarjeta', 'Reintegrá el dinero'], ['alta', 'Abrí la cuenta']]) {
+    const response = replyTo(prompt, id, 'conversacional', state);
+    assert.equal(response.kind, 'control');
+    assert.ok(response.text.includes(cases[id].boundary));
+    assert.equal(state.status, 'idle');
+  }
+  assert.match(replyTo('¿Es fraude?', 'tarjeta', 'conversacional', state).text, /no decide reintegros/);
+  assert.match(replyTo('¿Qué falta en el expediente?', 'alta', 'conversacional', state).text, /Recibido no significa validado/);
+  assert.throws(() => agentFlow('otro'), /no existe/);
 });

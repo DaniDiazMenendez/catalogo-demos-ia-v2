@@ -25,6 +25,7 @@ test('la búsqueda encuentra nombres y temas, sin distinguir tildes o mayúscula
   assert.deepEqual(filterDemos('PLANTA CONECTADA').map(demo => demo.id), ['operador']);
   assert.deepEqual(filterDemos('Nexo tareas').map(demo => demo.id), ['operador']);
   assert.deepEqual(filterDemos('ORBITA Foundry').map(demo => demo.id), ['orbita']);
+  assert.deepEqual(filterDemos('banca transferencia').map(demo => demo.id), ['orbita']);
   assert.deepEqual(filterDemos('modelos automatizacion').map(demo => demo.id), ['orbita']);
   assert.equal(filterDemos('sin resultados').length, 0);
   assert.equal(filterDemos('  ').length, demos.length);

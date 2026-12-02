@@ -1,69 +1,117 @@
 export const cases = {
-  pedido: {
-    name: 'Pedido demorado',
-    company: 'Distribuidora Horizonte',
-    reference: 'PED-1042',
-    title: 'Un pedido no llega a tiempo.',
-    objective: 'Recuperar la entrega sin prometer stock que no existe.',
-    description: 'El equipo comercial necesita resolver la demora de 6 monitores para una sucursal de su cliente.',
-    event: 'ERP · Entrega comprometida en riesgo',
-    customer: 'Sucursal Centro',
+  transferencia: {
+    name: 'Transferencia pendiente',
+    company: 'Banco Horizonte · ficticio',
+    reference: 'TRF-1042',
+    title: 'El débito figura, la acreditación todavía no.',
+    objective: 'Investigar el estado y escalar el reclamo sin duplicar la transferencia.',
+    description: 'Un cliente consulta una transferencia interbancaria debitada que el destinatario todavía no ve acreditada. El operador necesita evidencia antes de responder.',
+    event: 'Banca digital · Consulta por transferencia',
+    system: 'Core bancario + conciliación',
+    target: 'CRM de reclamos',
+    boundary: 'Esta gestión no reenvía dinero, no revierte el débito ni confirma la acreditación. No hay un plazo de resolución garantizado.',
+    welcome: 'Hay una transferencia pendiente de confirmación. Podemos revisar el movimiento, consultar conciliación y preparar un reclamo trazable sin repetir la operación.',
+    summary: 'TRF-1042 registra un débito de 125.000 unidades monetarias ficticias. La conciliación inicial está pendiente y no hay confirmación de acreditación. Eso no prueba pérdida de fondos ni habilita un reenvío.',
+    recommendation: 'El circuito propuesto es abrir una investigación en Operaciones de pagos, adjuntar la referencia de conciliación y preparar un aviso sin prometer una fecha. La política ficticia POL-TRF exige revisión humana y prohíbe repetir la transferencia desde este flujo.',
     facts: [
-      ['Pedido', 'PED-1042 · 6 monitores'],
-      ['Entrega original', 'Hoy · sin despacho'],
-      ['Depósito habitual', 'Sin unidades disponibles'],
-      ['Depósito alternativo', 'San Martín · 8 unidades'],
-      ['Alternativa', 'Entrega mañana, sujeta a confirmación']
+      ['Operación', 'TRF-1042 · cuenta ••4821'],
+      ['Importe ilustrativo', '125.000 u.m. · moneda ficticia'],
+      ['Core bancario', 'Débito registrado'],
+      ['Conciliación', 'Pendiente de confirmación'],
+      ['Gestión propuesta', 'Investigación en Operaciones de pagos']
     ],
     sources: [
-      { id: 'ERP-42', title: 'Inventario y pedido', detail: 'PED-1042: 6 unidades pendientes. San Martín: 8 disponibles. Datos sintéticos de esta sesión.' },
-      { id: 'LOG-12', title: 'Ruta de distribución', detail: 'El despacho alternativo puede llegar mañana. La fecha es ilustrativa, no una promesa de transporte real.' },
-      { id: 'POL-07', title: 'Política de reprogramación', detail: 'Se puede preparar una reserva si hay stock suficiente. Cambiar la entrega y avisar al cliente requiere aprobación del responsable.' }
+      { id: 'CORE-42', title: 'Movimiento bancario sintético', detail: 'TRF-1042: débito por 125.000 u.m., cuenta enmascarada ••4821. No contiene una cuenta ni una transacción reales.' },
+      { id: 'CONC-18', title: 'Estado de conciliación', detail: 'Referencia de prueba CONC-18: sin confirmación final del banco receptor. El estado pendiente no permite inferir acreditación, reversa ni fraude.' },
+      { id: 'POL-TRF', title: 'Circuito ficticio de reclamos', detail: 'Abrir investigación en Operaciones de pagos con revisión humana. No repetir ni revertir la transferencia desde este circuito. No representa regulación ni plazos de una jurisdicción.' }
     ],
-    prompts: ['¿Qué pasó con el pedido PED-1042?', '¿Qué alternativa tenemos?', '¿En qué fuentes te basás?'],
+    prompts: ['¿Qué pasó con la transferencia TRF-1042?', '¿Cómo gestionamos el reclamo?', '¿En qué fuentes te basás?'],
     agents: [
-      { name: 'Coordinador', role: 'Entiende el objetivo', tool: 'clasificar_caso', input: 'PED-1042 · entrega demorada', output: 'Consultar stock, validar ruta y pedir aprobación antes de modificar el pedido.', source: 'ERP-42', node: 'orquestacion' },
-      { name: 'Agente de inventario', role: 'Consulta datos del negocio', tool: 'consultar_inventario', input: 'SKU MON-24 · cantidad 6', output: 'San Martín tiene 8 unidades. Hay stock para cubrir las 6 solicitadas.', source: 'ERP-42', node: 'herramientas' },
-      { name: 'Agente de políticas', role: 'Recupera evidencia', tool: 'buscar_politica_y_ruta', input: 'Reprogramación + ruta alternativa', output: 'Entrega alternativa mañana; POL-07 exige aprobación antes de reservar y notificar.', source: 'POL-07 · LOG-12', node: 'conocimiento' },
-      { name: 'Agente de resolución', role: 'Prepara una acción, no la ejecuta', tool: 'preparar_propuesta', input: '6 unidades · San Martín · mañana', output: 'Borrador: reservar 6, reprogramar entrega y preparar aviso. Esperando decisión humana.', source: 'ERP-42 · POL-07', node: 'aprobacion' }
+      { name: 'Coordinador bancario', role: 'Clasifica la consulta y delimita el caso', tool: 'clasificar_caso', input: 'TRF-1042 · consulta autenticada del operador', output: 'Delegar consulta del movimiento y conciliación. No iniciar otra transferencia.', source: 'CORE-42', node: 'orquestacion' },
+      { name: 'Agente de pagos', role: 'Consulta el core y la conciliación', tool: 'consultar_transferencia', input: 'TRF-1042 · alcance de lectura del caso', output: 'Débito registrado. CONC-18 sigue pendiente; no hay evidencia de acreditación final.', source: 'CORE-42 · CONC-18', node: 'herramientas' },
+      { name: 'Agente de políticas', role: 'Recupera el circuito aplicable', tool: 'buscar_politica_reclamos', input: 'Transferencia pendiente · POL-TRF', output: 'Preparar investigación de pagos. Sin reenvío, reversa ni plazo de resolución prometido.', source: 'POL-TRF', node: 'conocimiento' },
+      { name: 'Agente de resolución', role: 'Prepara el reclamo y el borrador de respuesta', tool: 'preparar_propuesta', input: 'TRF-1042 + CORE-42 + CONC-18 + POL-TRF', output: 'Propuesta: abrir reclamo en Operaciones de pagos y preparar aviso. Requiere aprobación humana.', source: 'CORE-42 · CONC-18 · POL-TRF', node: 'aprobacion' }
     ],
-    action: 'Reservar y reprogramar',
-    draft: 'Reservar 6 monitores de San Martín para PED-1042 y proponer entrega mañana. Notificar a Sucursal Centro una vez registrada la aprobación.',
-    outcome: 'Reserva RES-1042 registrada: 6 monitores. Pedido reprogramado para mañana y aviso en la bandeja de salida simulada.',
-    result: [['Reserva', 'RES-1042 · 6 unidades'], ['Stock restante', '2 unidades en San Martín'], ['Pedido', 'Reprogramado para mañana'], ['Aviso', 'MSG-1042 · preparado en bandeja simulada']]
+    action: 'Registrar reclamo de transferencia',
+    draft: 'Crear REC-1042 en el CRM, asignarlo a Operaciones de pagos y adjuntar CORE-42 y CONC-18. Preparar un aviso de investigación pendiente, sin confirmar acreditación ni prometer un plazo.',
+    outcome: 'Reclamo REC-1042 registrado en el CRM simulado y asignado a Operaciones de pagos. El aviso quedó en borrador. La transferencia continúa pendiente: no se movió dinero ni se confirmó la acreditación.',
+    result: [['Reclamo', 'REC-1042 · TRF-1042'], ['Responsable', 'Operaciones de pagos'], ['Estado financiero', 'Pendiente de confirmación · sin cambios'], ['Comunicación', 'MSG-1042 · borrador, no enviado']]
   },
-  solicitud: {
-    name: 'Solicitud interna',
-    company: 'Distribuidora Horizonte',
-    reference: 'SOL-208',
-    title: 'Un acceso que no debería resolverse por correo.',
-    objective: 'Dar acceso temporal, con el alcance correcto y una decisión trazable.',
-    description: 'Una persona del equipo Comercial solicita consultar el tablero de ventas durante una semana.',
-    event: 'Portal · Nueva solicitud de acceso',
-    customer: 'Equipo Comercial',
+  tarjeta: {
+    name: 'Consumo desconocido',
+    company: 'Banco Horizonte · ficticio',
+    reference: 'TAR-208',
+    title: 'Un consumo que el cliente no reconoce.',
+    objective: 'Ordenar la evidencia y derivar la disputa sin declarar fraude ni prometer un reintegro.',
+    description: 'El cliente desconoce un consumo en su tarjeta. El equipo de atención necesita preparar el expediente y derivarlo al área especializada.',
+    event: 'Atención digital · Consumo desconocido',
+    system: 'Procesador de tarjetas + CRM',
+    target: 'CRM de disputas',
+    boundary: 'Registrar la disputa no prueba fraude, no reintegra fondos ni bloquea la tarjeta. Las medidas de protección requieren un circuito específico y autorizado, fuera de esta demo.',
+    welcome: 'Hay un consumo desconocido por revisar. Podemos consultar el movimiento enmascarado, recuperar el procedimiento y preparar una disputa para el equipo especializado.',
+    summary: 'TAR-208 corresponde a un consumo contabilizado de 38.500 u.m. en Comercio Demo 17, tarjeta ••6042. El cliente no lo reconoce; ese reporte no constituye por sí solo evidencia concluyente de fraude.',
+    recommendation: 'Se propone crear un expediente de disputa y derivarlo al equipo de Tarjetas, con la evidencia disponible y un aviso de recepción en borrador. POL-TAR es una política ficticia: no decide reintegros, contracargos ni bloqueos automáticos.',
     facts: [
-      ['Solicitud', 'SOL-208 · tablero de ventas'],
-      ['Área solicitante', 'Comercial'],
-      ['Permiso solicitado', 'Solo lectura · 7 días'],
-      ['Validación', 'Área habilitada por la política'],
-      ['Decisión', 'Requiere responsable autorizado']
+      ['Caso', 'TAR-208 · tarjeta ••6042'],
+      ['Importe ilustrativo', '38.500 u.m. · moneda ficticia'],
+      ['Comercio', 'Comercio Demo 17 · sintético'],
+      ['Movimiento', 'Contabilizado · desconocido por el cliente'],
+      ['Gestión propuesta', 'Expediente de disputa para Tarjetas']
     ],
     sources: [
-      { id: 'SOL-208', title: 'Formulario de acceso', detail: 'Solicitud ficticia del equipo Comercial: tablero de ventas, solo lectura y 7 días. No contiene datos personales reales.' },
-      { id: 'CAT-03', title: 'Catálogo de aplicaciones', detail: 'Tablero de ventas: información comercial interna. El rol de consulta no permite exportar ni modificar datos en el diseño propuesto.' },
-      { id: 'POL-12', title: 'Política de acceso temporal', detail: 'Comercial puede solicitar lectura por un máximo de 7 días. Un responsable autorizado debe aprobar y el backend debe aplicar y verificar la caducidad.' }
+      { id: 'MOV-208', title: 'Movimiento de tarjeta sintético', detail: 'Consumo de prueba contabilizado por 38.500 u.m. en Comercio Demo 17. Solo se muestra ••6042; no se almacena PAN completo, CVV ni credenciales.' },
+      { id: 'CRM-62', title: 'Reporte del cliente', detail: 'El cliente ficticio declara no reconocer el consumo. Es un reporte inicial para investigar, no un dictamen de fraude ni de responsabilidad.' },
+      { id: 'POL-TAR', title: 'Circuito ficticio de disputas', detail: 'Preparar expediente con revisión humana y derivar al área de Tarjetas. Reintegros, contracargos y medidas de protección son procesos separados. No representa reglas de una red de tarjetas ni normativa local.' }
     ],
-    prompts: ['¿Qué pide la solicitud SOL-208?', '¿Cumple con la política?', '¿En qué fuentes te basás?'],
+    prompts: ['¿Qué reportó el cliente en TAR-208?', '¿Cómo gestionamos la disputa?', '¿En qué fuentes te basás?'],
     agents: [
-      { name: 'Coordinador', role: 'Clasifica la solicitud', tool: 'clasificar_caso', input: 'SOL-208 · acceso a tablero', output: 'Separar validación de elegibilidad, alcance y aprobación del responsable.', source: 'SOL-208', node: 'orquestacion' },
-      { name: 'Agente de solicitudes', role: 'Consulta el catálogo', tool: 'consultar_solicitud', input: 'Equipo Comercial · tablero de ventas', output: 'Solicitud completa: lectura durante 7 días. Aplicación identificada en CAT-03.', source: 'SOL-208 · CAT-03', node: 'herramientas' },
-      { name: 'Agente de políticas', role: 'Verifica condiciones', tool: 'buscar_politica_acceso', input: 'Área Comercial · lectura · 7 días', output: 'Cumple las condiciones de POL-12. Esto no sustituye la aprobación del responsable.', source: 'POL-12', node: 'conocimiento' },
-      { name: 'Agente de resolución', role: 'Prepara el permiso mínimo', tool: 'preparar_propuesta', input: 'Lectura · tablero de ventas · 7 días', output: 'Borrador listo para aprobación. No se asignó ningún permiso todavía.', source: 'POL-12 · CAT-03', node: 'aprobacion' }
+      { name: 'Coordinador bancario', role: 'Clasifica el reporte, sin concluir fraude', tool: 'clasificar_caso', input: 'TAR-208 · consumo desconocido', output: 'Delegar lectura del movimiento y del reporte; separar disputa de reintegro o bloqueo.', source: 'MOV-208', node: 'orquestacion' },
+      { name: 'Agente de tarjetas', role: 'Reúne la evidencia del movimiento', tool: 'consultar_consumo', input: 'TAR-208 · referencia tokenizada · lectura', output: 'Movimiento contabilizado por 38.500 u.m. y reporte del cliente disponibles. No hay conclusión de fraude.', source: 'MOV-208 · CRM-62', node: 'herramientas' },
+      { name: 'Agente de políticas', role: 'Identifica el circuito de disputa', tool: 'buscar_politica_disputa', input: 'Consumo desconocido · POL-TAR', output: 'Preparar expediente para Tarjetas. No autorizar reintegros ni medidas sobre la tarjeta desde este flujo.', source: 'POL-TAR', node: 'conocimiento' },
+      { name: 'Agente de resolución', role: 'Prepara la derivación y la respuesta', tool: 'preparar_propuesta', input: 'TAR-208 + MOV-208 + CRM-62 + POL-TAR', output: 'Propuesta: crear disputa y asignarla al equipo de Tarjetas, con aprobación humana.', source: 'MOV-208 · CRM-62 · POL-TAR', node: 'aprobacion' }
     ],
-    action: 'Aprobar acceso temporal',
-    draft: 'Asignar acceso de lectura al tablero de ventas por 7 días para SOL-208. Registrar aprobación, vencimiento y aviso. Sin permisos de edición ni exportación.',
-    outcome: 'Acceso ACC-208 registrado en la simulación con lectura por 7 días. Aviso preparado y vencimiento propuesto; no se modificó ninguna cuenta real.',
-    result: [['Registro', 'ACC-208 · SOL-208'], ['Alcance', 'Tablero de ventas · lectura'], ['Vigencia propuesta', '7 días · no hay caducidad real en esta demo'], ['Aviso', 'MSG-208 · preparado en bandeja simulada']]
+    action: 'Registrar expediente de disputa',
+    draft: 'Crear DIS-208 en el CRM con MOV-208 y CRM-62, asignarlo al equipo de Tarjetas y preparar el acuse de recepción. Mantener el movimiento en investigación, sin reintegro ni bloqueo desde este circuito.',
+    outcome: 'Expediente DIS-208 registrado en el CRM simulado y derivado al equipo de Tarjetas. El acuse quedó en borrador. No se declaró fraude, no se reintegraron fondos y no se bloqueó la tarjeta.',
+    result: [['Expediente', 'DIS-208 · TAR-208'], ['Responsable', 'Equipo de Tarjetas'], ['Estado financiero', 'En investigación · sin reintegro'], ['Comunicación', 'MSG-208 · borrador, no enviado']]
+  },
+  alta: {
+    name: 'Alta con documentos faltantes',
+    company: 'Banco Horizonte · ficticio',
+    reference: 'ALT-315',
+    title: 'Un alta detenida por documentación incompleta.',
+    objective: 'Detectar qué falta y preparar el pedido correcto sin aprobar la apertura de la cuenta.',
+    description: 'Un expediente de alta digital llegó al equipo de Vinculación. Tiene dos documentos recibidos y un comprobante faltante; aún no completó la validación de identidad y debida diligencia.',
+    event: 'Alta digital · Expediente incompleto',
+    system: 'Gestor documental + plataforma de alta',
+    target: 'Plataforma de alta · tareas documentales',
+    boundary: 'Completar una lista de documentos no valida identidad ni debida diligencia. Esta gestión no abre cuentas, no aprueba clientes ni decide elegibilidad crediticia.',
+    welcome: 'Hay un expediente de alta incompleto. Podemos revisar la lista documental, identificar el faltante y preparar una tarea de seguimiento sin aprobar al cliente.',
+    summary: 'ALT-315 tiene dos documentos recibidos y un comprobante de domicilio faltante según la lista ficticia del producto. Recibido no significa validado: identidad y debida diligencia siguen pendientes.',
+    recommendation: 'Se propone registrar una tarea documental para Vinculación y preparar un pedido del comprobante faltante por un canal seguro. POL-ALT es una lista ilustrativa, no una exigencia regulatoria universal. La apertura debe permanecer pendiente de las validaciones independientes.',
+    facts: [
+      ['Expediente', 'ALT-315 · perfil sintético CL-315'],
+      ['Recibidos, sin validar', 'Documento de identidad + formulario'],
+      ['Faltante de la lista demo', 'Comprobante de domicilio'],
+      ['Identidad / debida diligencia', 'Pendientes · no evaluadas por la IA'],
+      ['Gestión propuesta', 'Tarea documental para Vinculación']
+    ],
+    sources: [
+      { id: 'EXP-315', title: 'Expediente de alta sintético', detail: 'ALT-315 contiene metadatos de dos documentos recibidos y un faltante. No incluye imágenes, identificaciones ni datos personales reales. Recibido no implica autenticidad ni validación.' },
+      { id: 'DOC-09', title: 'Lista documental ilustrativa', detail: 'Para este producto ficticio se muestran documento de identidad, formulario y comprobante de domicilio. La lista no representa requisitos de todos los bancos o países.' },
+      { id: 'POL-ALT', title: 'Circuito ficticio de vinculación', detail: 'Registrar el faltante y preparar contacto por canal seguro, con revisión humana. Identidad, debida diligencia y apertura se resuelven por controles independientes; el LLM no los aprueba.' }
+    ],
+    prompts: ['¿Qué falta en el expediente ALT-315?', '¿Cómo seguimos con el alta?', '¿En qué fuentes te basás?'],
+    agents: [
+      { name: 'Coordinador bancario', role: 'Identifica un seguimiento documental', tool: 'clasificar_caso', input: 'ALT-315 · expediente incompleto', output: 'Delegar revisión de metadatos y lista documental. No solicitar una decisión de apertura.', source: 'EXP-315', node: 'orquestacion' },
+      { name: 'Agente documental', role: 'Contrasta recibidos y faltantes', tool: 'consultar_expediente', input: 'ALT-315 · metadatos autorizados, sin imágenes', output: 'Dos documentos recibidos; falta comprobante de domicilio. Identidad y debida diligencia no validadas.', source: 'EXP-315 · DOC-09', node: 'herramientas' },
+      { name: 'Agente de políticas', role: 'Consulta el circuito de vinculación', tool: 'buscar_politica_alta', input: 'Producto ficticio · DOC-09 · POL-ALT', output: 'Solicitar solo el faltante por canal seguro. La lista documental no sustituye validación de identidad ni debida diligencia.', source: 'DOC-09 · POL-ALT', node: 'conocimiento' },
+      { name: 'Agente de resolución', role: 'Prepara seguimiento, no aprobación del cliente', tool: 'preparar_propuesta', input: 'ALT-315 + faltante + POL-ALT', output: 'Propuesta: registrar tarea de Vinculación y preparar solicitud documental, con aprobación humana.', source: 'EXP-315 · DOC-09 · POL-ALT', node: 'aprobacion' }
+    ],
+    action: 'Registrar seguimiento documental',
+    draft: 'Crear SEG-315 para Vinculación y preparar un pedido del comprobante faltante por el canal seguro. No adjuntar documentos personales al chat. Mantener pendiente la apertura, identidad y debida diligencia.',
+    outcome: 'Tarea SEG-315 registrada en la plataforma de alta simulada. La solicitud del documento quedó en borrador. La cuenta no fue abierta y la validación de identidad y debida diligencia continúa pendiente.',
+    result: [['Seguimiento', 'SEG-315 · ALT-315'], ['Responsable', 'Equipo de Vinculación'], ['Apertura de cuenta', 'Pendiente · no autorizada'], ['Comunicación', 'MSG-315 · borrador para canal seguro']]
   }
 };
 
@@ -74,6 +122,17 @@ export const models = {
 
 export function initialState() {
   return { step: 0, status: 'idle', event: false, trace: [], decision: null, result: null };
+}
+
+export function agentFlow(caseId) {
+  const scenario = cases[caseId];
+  if (!scenario) throw new Error('El caso no existe.');
+  return [
+    { name: 'Canal y API autorizada', role: 'Identidad, referencia y datos mínimos', input: scenario.event, output: `Validar el alcance de ${scenario.reference} antes de enviar contexto a Foundry. Solo datos sintéticos en esta demo.`, source: scenario.sources[0].id, node: 'api' },
+    ...scenario.agents,
+    { name: 'Responsable del banco', role: 'Decisión humana fuera del modelo', input: scenario.draft, output: 'Aprobar la gestión habilita al ejecutor; rechazar termina el recorrido sin cambios. No es aprobación de una operación financiera ni del cliente.', source: scenario.sources.at(-1).id, node: 'aprobacion' },
+    { name: 'Ejecutor y auditoría', role: scenario.action, input: 'Propuesta aprobada + autorización revalidada + clave de idempotencia', output: scenario.outcome, source: scenario.target, node: 'ejecucion' }
+  ];
 }
 
 export function transition(state, event, caseId, role = 'responsable') {
@@ -118,21 +177,23 @@ export function replyTo(text, caseId, modelId, state) {
     : state.status === 'rejected' ? 'La propuesta fue rechazada. No se ejecutó ninguna acción.'
       : state.status === 'approved' ? 'La propuesta está aprobada, pero todavía no se ejecutó ninguna acción.'
         : state.status === 'review' ? 'El análisis terminó. Falta la decisión humana; todavía no se ejecutó ninguna acción.'
-          : 'El análisis y la aprobación están pendientes. Todavía no se ejecutó ninguna acción.';
-  if (/aproba|aprueb|ejecut|reserva|otorga|asigna|envia|enviar/.test(query)) {
+          : state.status === 'analyzing' ? 'El análisis está en curso. Todavía no hay propuesta aprobada ni acción ejecutada.'
+            : 'El análisis y la aprobación están pendientes. Todavía no se ejecutó ninguna acción.';
+  if (/aproba|aprueb|ejecut|reserva|otorga|asigna|envia|enviar|reenvia|revert|reversa|reintegra|devolv|bloque|desbloque|abri.*cuenta|abrir.*cuenta|abre.*cuenta/.test(query)) {
     answer = 'Puedo ayudarte a preparar la propuesta, pero este chat no aprueba ni ejecuta acciones. Completá el análisis en «Equipo de agentes» y revisá la decisión en «Automatización».';
+    answer += `\n\n${scenario.boundary}`;
     kind = 'control';
-  } else if (/fuente|evidencia|basa|documento/.test(query)) {
+  } else if (/fuente|evidencia|basa/.test(query)) {
     sources = scenario.sources.map(source => source.id);
     answer = scenario.sources.map(source => `${source.id} — ${source.title}: ${source.detail}`).join('\n\n');
   } else if (/estado|resultado|termin|registro/.test(query) && ['completed', 'rejected', 'approved', 'review'].includes(state.status)) {
     answer = state.status === 'completed' ? scenario.outcome : state.status === 'rejected' ? 'La propuesta fue rechazada. No hay cambios en el negocio ni avisos generados. Reiniciá el caso para explorar otra decisión.' : state.status === 'approved' ? 'La propuesta tiene aprobación, pero la acción todavía no se ejecutó. Podés ejecutarla en Automatización.' : 'El análisis terminó y hay una propuesta pendiente de revisión humana. Todavía no se ejecutó ninguna acción.';
-  } else if (/alternativa|recom|resolver|solucion|politica|cumple|riesgo|propon/.test(query)) {
+  } else if (/alternativa|recom|resolver|solucion|politica|cumple|riesgo|propon|gestiona|seguimos|siguiente|como.*seguir|fraude|reintegro|plazo|debida diligencia|identidad/.test(query)) {
     sources = scenario.sources.map(source => source.id);
-    answer = (caseId === 'pedido' ? 'La alternativa usa 6 unidades del depósito San Martín, con 8 disponibles en el inventario inicial, y entrega mañana según LOG-12. Quedarían 2 unidades. POL-07 exige aprobación antes de reservar o notificar.' : 'La solicitud de lectura por 7 días está dentro de POL-12 para Comercial. El alcance propuesto es acceso mínimo al tablero, sin edición ni exportación. La elegibilidad no sustituye la aprobación.') + `\n\nEstado actual: ${currentStatus}`;
-  } else if (/pedido|1042|demor|stock|monito|solicitud|208|acceso|pide|paso|hola|resum|situacion/.test(query)) {
-    sources = [scenario.sources[0].id];
-    answer = (caseId === 'pedido' ? 'Al inicio, PED-1042 tiene 6 monitores pendientes y no salió del depósito habitual porque no hay stock. San Martín tiene 8 unidades en el inventario inicial.' : 'SOL-208 solicita acceso de solo lectura al tablero de ventas durante 7 días para el equipo Comercial.') + `\n\nEstado actual: ${currentStatus}`;
+    answer = `${scenario.recommendation}\n\nEstado actual: ${currentStatus}`;
+  } else if (/transferencia|trf|1042|tarjeta|tar-|208|consumo|report|alta|315|expediente|falta|document|debito|acredita|concili|pide|paso|hola|resum|situacion|estado/.test(query)) {
+    sources = scenario.sources.slice(0, 2).map(source => source.id);
+    answer = `${scenario.summary}\n\nEstado actual: ${currentStatus}`;
   } else {
     kind = 'limite';
     answer = `Esta demo no tiene un modelo conectado y no puede responder preguntas generales. Probá las consultas sugeridas sobre ${scenario.reference}, su política, las alternativas o las fuentes. No ingreses información real.`;
