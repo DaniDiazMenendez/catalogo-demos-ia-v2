@@ -10,7 +10,9 @@ El catálogo reúne demos con enlaces directos a sus aplicaciones independientes
 
 ## SRV-01 · Soporte de TI con agentes
 
-Aplicación independiente alojada en `servicios/`: un pedido de soporte por email, con una foto ficticia del error, es clasificado por un agente orquestador. Un agente técnico consulta un manual local simulado y un agente de contratos verifica la cobertura SLA ficticia. La persona puede elegir una resolución remota guiada o una visita técnica simulada con el repuesto identificado. El Control Plane local muestra cada paso observable, una evaluación de calidad basada en criterios explícitos y un costo por caso de ejemplo. No se conecta a email, sistemas de tickets, agenda, manuales ni contratos reales, Foundry ni servicios de IA; no ejecuta reparaciones ni agenda visitas reales. El costo mostrado es ilustrativo, no un resultado medido. No se afirman cifras de impacto: la línea base debe medirse durante un PoC.
+La experiencia usa un espacio interactivo **HyperCard Stack**: el incidente queda al lado de una pila navegable de handoffs y una topología seleccionable de cuatro patrones: secuencial, orquestador, autónomos con límites y agente externo. La persona puede ejecutar o pausar el flujo, avanzar paso a paso, ampliar la imagen, consultar evidencia y elegir una resolución remota o preparar una visita. La arquitectura y el Control Plane muestran requisitos, traza, evaluación, costo de referencia e hipótesis de negocio.
+
+Aplicación independiente alojada en `servicios/`: un caso de soporte por email y una imagen de referencia del error E-104 pasan por clasificación, consulta de manuales y validación de cobertura SLA. La salida permite explicar resolución remota o visita con el repuesto identificado. Las integraciones con email, tickets, contratos, agenda, Foundry, servicios de IA y agentes de terceros no están configuradas; el costo es ilustrativo y no se reportan cifras de impacto. La línea base y los resultados se miden en el PoC.
 
 ## Órbita · Agentes para banca
 

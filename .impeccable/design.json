@@ -1,0 +1,24 @@
+{
+  "name": "SRV-01 HyperCard Stack",
+  "surface": "servicios/",
+  "colors": {
+    "ink": "#191919",
+    "paper": "#f5f3ed",
+    "card": "#fffefa",
+    "cardBack": "#dcd8ce",
+    "sage": "#718273",
+    "sagePale": "#e8eee7",
+    "coralAction": "#c44734",
+    "green": "#2f704e"
+  },
+  "typography": {
+    "display": "\"Trebuchet MS\", \"Segoe UI\", Arial, sans-serif",
+    "body": "\"Trebuchet MS\", \"Segoe UI\", Arial, sans-serif",
+    "data": "\"Courier New\", monospace"
+  },
+  "shape": {
+    "cardRadius": "2px",
+    "border": "1px solid #191919",
+    "shadow": "5px 5px 0 #dcd8ce, 0 3px 13px rgb(25 25 25 / 8%)"
+  }
+}

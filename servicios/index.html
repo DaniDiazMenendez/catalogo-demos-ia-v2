@@ -1,24 +1,32 @@
 <!doctype html>
+<!--
+THESIS: Every agent handoff is a navigable card; the incident and its evidence remain in the same stack instead of a generic service dashboard.
+OWN-WORLD: HyperCard paper cards, charcoal outlines, compact control labels, sage completion states, and a coral action signal.
+STORY: Inspect the support request, compare four agent patterns, follow each handoff, choose an outcome, then review its Control Plane trace.
+FIRST VIEWPORT: The incident card anchors the left; a selectable route stack, topology, and execution controls fill the right.
+FORM: User-selected HyperCard Stack, built as an interactive, card-led workspace; no concept-seed key because the user pinned this direction.
+-->
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f6fa">
-  <meta name="description" content="SRV-01: recorrido simulado de soporte de TI con agentes, validación de SLA y traza en Control Plane.">
-  <title>SRV-01 · Soporte de TI con agentes</title>
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="SRV-01: compara cuatro arquitecturas agénticas para soporte de TI y explora su trazabilidad y operación.">
+  <title>SRV-01 · HyperCard Stack</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#experience">Saltar al caso</a>
-  <header class="topbar"><a class="brand" href="../">CATÁLOGO <strong>IA</strong></a><span>Servicios gestionados <b>/</b> Mesa de soporte</span><a href="../">Volver al catálogo</a></header>
-  <main>
-    <div class="banner"><span class="live-dot" aria-hidden="true"></span><strong>SRV-01 · Simulación interactiva</strong><span>Datos ficticios · Sin conexión a correo, contratos, agenda ni sistemas reales</span></div>
-    <section class="intro"><p class="eyebrow">SERVICIOS DE TI · SOPORTE Y FIELD SERVICE</p><h1>Del error reportado a una resolución trazable.</h1><p>Un equipo de agentes clasifica el incidente, busca evidencia técnica y valida el SLA antes de resolver en remoto o preparar una visita con el repuesto correcto.</p></section>
-    <p id="error" class="error" role="alert" hidden></p>
-    <div id="experience"></div>
-    <aside class="business"><div><span class="eyebrow">IMPACTO QUE SE BUSCA VALIDAR</span><p><strong>Hacia adentro:</strong> menos visitas, más resolución en el primer contacto y mejor cumplimiento del SLA.</p></div><div><span class="eyebrow">OFERTA DE SERVICIOS</span><p><strong>Hacia afuera:</strong> una oferta de IA que el proveedor puede revender a su propia cartera.</p></div><p class="baseline-note">No se presentan cifras de impacto. La línea base se mide durante el PoC.</p></aside>
-  </main>
-  <footer><span>SRV-01 · Datos de ejemplo, no clientes ni sistemas reales</span><span>El Control Plane de esta página es una representación local.</span></footer>
+  <a class="skip" href="#main-content">Ir al contenido</a>
+  <div id="service-app"></div>
+  <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+  <dialog id="photo-viewer" aria-labelledby="photo-title">
+    <div class="viewer-head">
+      <div><span>Adjunto del caso</span><h2 id="photo-title">Error de arranque · E-104</h2></div>
+      <button id="photo-viewer-close" class="button button-secondary">Cerrar</button>
+    </div>
+    <img src="error-equipo.svg" alt="Imagen de referencia del código de error E-104 en una estación de trabajo">
+    <p>Imagen de referencia para recorrer el caso.</p>
+  </dialog>
   <script type="module" src="app.js"></script>
 </body>
 </html>

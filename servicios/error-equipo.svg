@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
-  <title id="title">Foto simulada del error E-104</title>
-  <desc id="desc">Pantalla de diagnóstico de una estación de trabajo con aviso de alimentación</desc>
+  <title id="title">Imagen de referencia del error E-104</title>
+  <desc id="desc">Pantalla de diagnóstico de una estación de trabajo con un aviso de alimentación</desc>
   <defs>
     <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#dce4ec"/><stop offset="1" stop-color="#b9c7d4"/></linearGradient>
     <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#172b3b"/><stop offset="1" stop-color="#0d1924"/></linearGradient>
