@@ -1,12 +1,16 @@
 # Catálogo de demos IA · V2
 
-Un punto de acceso en español a Órbita, Fábrica en marcha, Planta Conectada, ATLAS Studio, Pharma, DocuGestión y Reporting & AI Hub. La interfaz del catálogo no recrea, incrusta ni modifica las demos: cada enlace abre la aplicación independiente en una nueva pestaña, con su diseño, sus colores, sus interacciones y su arquitectura.
+Un punto de acceso en español a SRV-01, Órbita, Fábrica en marcha, Planta Conectada, ATLAS Studio, Pharma, DocuGestión y Reporting & AI Hub. La interfaz del catálogo no recrea ni incrusta las demos: cada enlace abre la aplicación independiente en una nueva pestaña, con su diseño, sus colores, sus interacciones y su arquitectura.
 
 Fábrica en marcha es una aplicación independiente de manufactura y continuidad operativa, con una escena industrial original, cinco estaciones, decisiones con impacto calculado sobre pedidos y arquitectura de referencia. Sus datos, documentos y asistencia son simulados; no reutiliza la app, el código ni los mockups de un cliente.
 
 ## Alcance
 
-Solo incluye demos existentes con enlaces directos y capturas reales de sus pantallas. La página de acceso no contiene recorridos recreados, asistentes propios ni integraciones de IA. Cada aplicación documenta su alcance y sus límites por separado. Planta Conectada permite acompañar a Alex por cuatro sectores de una planta industrial, gestionar tareas con checklist y observaciones y consultar a Nexo, un asistente contextual de demostración con fuentes locales y avisos confirmados. Sus datos son ficticios y no usa un modelo de IA conectado. Conserva diez capas de arquitectura Microsoft y seis perfiles funcionales con sus roles y permisos. El catálogo original permanece sin cambios.
+El catálogo reúne demos con enlaces directos a sus aplicaciones independientes. La ficha de SRV-01 usa una ilustración de referencia y abre una simulación local propia; las demás fichas conservan sus capturas de las pantallas originales. La página de acceso no contiene recorridos recreados, asistentes propios ni integraciones de IA. Cada aplicación documenta su alcance y sus límites por separado. Planta Conectada permite acompañar a Alex por cuatro sectores de una planta industrial, gestionar tareas con checklist y observaciones y consultar a Nexo, un asistente contextual de demostración con fuentes locales y avisos confirmados. Sus datos son ficticios y no usa un modelo de IA conectado. Conserva diez capas de arquitectura Microsoft y seis perfiles funcionales con sus roles y permisos. El catálogo original permanece sin cambios.
+
+## SRV-01 · Soporte de TI con agentes
+
+Aplicación independiente alojada en `servicios/`: un pedido de soporte por email, con una foto ficticia del error, es clasificado por un agente orquestador. Un agente técnico consulta un manual local simulado y un agente de contratos verifica la cobertura SLA ficticia. La persona puede elegir una resolución remota guiada o una visita técnica simulada con el repuesto identificado. El Control Plane local muestra cada paso observable, una evaluación de calidad basada en criterios explícitos y un costo por caso de ejemplo. No se conecta a email, sistemas de tickets, agenda, manuales ni contratos reales, Foundry ni servicios de IA; no ejecuta reparaciones ni agenda visitas reales. El costo mostrado es ilustrativo, no un resultado medido. No se afirman cifras de impacto: la línea base debe medirse durante un PoC.
 
 ## Órbita · Agentes para banca
 
@@ -26,7 +30,7 @@ La narración no utiliza recursos de una suscripción de Azure ni claves. La voz
 
 ## Ejecutar y mantener
 
-Ejecutar `npm run build` y `python -m http.server 8000 --directory dist`, y abrir `http://localhost:8000`. No requiere instalar dependencias. La publicación resultante es estática y no requiere servidor de aplicaciones. Para añadir una demo publicada, agregar su ficha y URL original en `data.js` y una captura en `previews`. La interfaz y estilos están en `app.js`, `index.html` y `style.css`. La búsqueda admite nombres, industrias y temas, con o sin tildes.
+Ejecutar `npm run build` y `python -m http.server 8000 --directory dist`, y abrir `http://localhost:8000`. No requiere instalar dependencias. La publicación resultante es estática y no requiere servidor de aplicaciones. Para añadir una demo publicada, agregar su ficha y URL original en `data.js` y una captura en `previews`. La interfaz y estilos están en `app.js`, `index.html` y `style.css`. La búsqueda admite nombres, industrias y temas, con o sin tildes. SRV-01 es una aplicación independiente en `servicios/`; su compilación versiona el modelo, la interfaz y los estilos.
 
 Ejecutar `node --test tests/*.test.mjs` para verificar búsqueda, enlaces, ausencia de recorridos dentro de la página de acceso, estados de Órbita y versionado de archivos publicados. El build publica también `dist/orbita/` con nombres versionados para su JavaScript y CSS.
 

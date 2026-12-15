@@ -1,5 +1,16 @@
 export const demos = [
   {
+    id: 'srv-01',
+    name: 'SRV-01 · Soporte de TI con agentes',
+    category: 'Servicios de TI y servicios gestionados',
+    description: 'Un pedido por email pasa por un orquestador, un agente técnico y otro de contratos para validar el SLA. Resolución remota o visita con el repuesto correcto; Control Plane muestra la traza, calidad y costo por caso.',
+    tags: ['Soporte técnico', 'Servicios gestionados', 'SLA', 'Agentes', 'Control Plane', 'Field service'],
+    url: 'https://danidiazmenendez.github.io/catalogo-demos-ia-v2/servicios/',
+    preview: 'previews/servicios.svg',
+    previewAlt: 'SRV-01: ticket de soporte con error de equipo, agentes coordinados y resumen de Control Plane.',
+    accent: 'servicios'
+  },
+  {
     id: 'orbita',
     name: 'Órbita · Agentes para banca',
     category: 'Banca · Atención y operaciones',

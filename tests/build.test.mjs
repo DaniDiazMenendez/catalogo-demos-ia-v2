@@ -39,4 +39,16 @@ test('la publicación cambia las URLs de los módulos según su contenido, inclu
   assert.equal(await readFile(`dist/orbita/${model}`, 'utf8'), await readFile('orbita/model.js', 'utf8'));
   assert.equal(await readFile(`dist/orbita/${demoStyle}`, 'utf8'), await readFile('orbita/style.css', 'utf8'));
   assert.match(demo, /Sin conexión a modelos/);
+  const service = await readFile('dist/servicios/index.html', 'utf8');
+  const serviceScript = service.match(/src="(app\.[a-f0-9]{12}\.js)"/)?.[1];
+  const serviceStyle = service.match(/href="(style\.[a-f0-9]{12}\.css)"/)?.[1];
+  assert.ok(serviceScript);
+  assert.ok(serviceStyle);
+  const serviceApp = await readFile(`dist/servicios/${serviceScript}`, 'utf8');
+  const serviceModel = serviceApp.match(/from '\.\/(model\.[a-f0-9]{12}\.js)'/)?.[1];
+  assert.ok(serviceModel);
+  assert.equal(await readFile(`dist/servicios/${serviceModel}`, 'utf8'), await readFile('servicios/model.js', 'utf8'));
+  assert.equal(await readFile(`dist/servicios/${serviceStyle}`, 'utf8'), await readFile('servicios/style.css', 'utf8'));
+  assert.match(service, /Control Plane/);
+  assert.equal(await readFile('dist/servicios/error-equipo.svg', 'utf8'), await readFile('servicios/error-equipo.svg', 'utf8'));
 });

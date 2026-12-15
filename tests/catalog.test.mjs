@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { demos, filterDemos } from '../data.js';
 
-test('el catálogo enlaza las siete aplicaciones independientes', () => {
+test('el catálogo enlaza las ocho aplicaciones independientes', () => {
   assert.deepEqual(demos.map(demo => demo.url), [
+    'https://danidiazmenendez.github.io/catalogo-demos-ia-v2/servicios/',
     'https://danidiazmenendez.github.io/catalogo-demos-ia-v2/orbita/',
     'https://danidiazmenendez.github.io/fabrica-en-marcha-demo/',
     'https://danidiazmenendez.github.io/operador5-arquitectura-perfiles/',
@@ -16,6 +17,9 @@ test('el catálogo enlaza las siete aplicaciones independientes', () => {
 });
 
 test('la búsqueda encuentra nombres y temas, sin distinguir tildes o mayúsculas', () => {
+  assert.deepEqual(filterDemos('SRV-01').map(demo => demo.id), ['srv-01']);
+  assert.deepEqual(filterDemos('SERVICIOS SLA').map(demo => demo.id), ['srv-01']);
+  assert.deepEqual(filterDemos('CONTROL PLANE').map(demo => demo.id), ['srv-01']);
   assert.deepEqual(filterDemos('  DOCUGESTION ').map(demo => demo.id), ['documental']);
   assert.deepEqual(filterDemos('FARMACEUTICA').map(demo => demo.id), ['farmacia']);
   assert.deepEqual(filterDemos('atlas gobierno').map(demo => demo.id), ['atlas']);
@@ -42,4 +46,5 @@ test('el acceso es un enlace directo, no un recorrido interno o una aplicación 
   assert.doesNotMatch(script, /showModal|renderExperience|data-next|data-decision/);
   assert.match(script, /href="\$\{escapeHtml\(demo\.url\)\}"/);
   assert.match(script, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /href="servicios\/">SRV-01/);
 });

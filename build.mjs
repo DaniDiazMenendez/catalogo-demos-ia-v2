@@ -37,3 +37,16 @@ const demoHtml = (await readFile('orbita/index.html', 'utf8'))
   .replace('href="style.css"', `href="${demoStyleName}"`);
 await writeFile(join(demoDirectory, 'index.html'), demoHtml);
 await cp('orbita/icon.svg', join(demoDirectory, 'icon.svg'));
+
+const serviceDirectory = join(output, 'servicios');
+await mkdir(serviceDirectory, { recursive: true });
+const serviceModelName = await writeVersioned('model.js', await readFile('servicios/model.js', 'utf8'), serviceDirectory);
+const serviceApp = (await readFile('servicios/app.js', 'utf8'))
+  .replace("'./model.js'", `'./${serviceModelName}'`);
+const serviceAppName = await writeVersioned('app.js', serviceApp, serviceDirectory);
+const serviceStyleName = await writeVersioned('style.css', await readFile('servicios/style.css', 'utf8'), serviceDirectory);
+const serviceHtml = (await readFile('servicios/index.html', 'utf8'))
+  .replace('src="app.js"', `src="${serviceAppName}"`)
+  .replace('href="style.css"', `href="${serviceStyleName}"`);
+await writeFile(join(serviceDirectory, 'index.html'), serviceHtml);
+await cp('servicios/error-equipo.svg', join(serviceDirectory, 'error-equipo.svg'));
